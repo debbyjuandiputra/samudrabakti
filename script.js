@@ -1,10 +1,10 @@
 /* Dibuat oleh Debby Juandi Putra | https://debbyjuandiputra.github.io/sosmed/ */
 console.log("%c Kabinet Samudra Bakti %c Website ini dibuat oleh Debby Juandi Putra %c https://debbyjuandiputra.github.io/sosmed/", "background:#0b3a6b;color:#fff;padding:4px 8px;border-radius:4px 0 0 4px;font-weight:bold", "background:#1f78c8;color:#fff;padding:4px 8px;border-radius:0 4px 4px 0", "color:#1f78c8;padding:4px");
 /* ===== ISI DI SINI =====
-   HERO     : foto bersama kabinet (data URI atau kosongkan untuk latar biru)
+   HEROES   : daftar foto bersama kabinet yang bergantian (path atau data URI)
    CONTACTS : contact person tiap kepala dinas. Isi dengan nomor WhatsApp
               (contoh "6281234567890"), tautan https://..., atau email. */
-const HERO = "assets/foto-kabinet.webp";
+const HEROES = ["assets/foto-kabinet.webp", "assets/foto-kabinet-2.webp", "assets/foto-kabinet-3.webp"];
 const LOGOS = {unsri:"assets/logo-unsri.webp", himaikel:"assets/logo-himaikel.webp", kabinet:"assets/logo-kabinet.webp"};
 const FOTO = {"advo-kadin": "assets/foto/advo-kadin.webp", "advo-sekdin": "assets/foto/advo-sekdin.webp", "bendum1": "assets/foto/bendum1.webp", "bendum2": "assets/foto/bendum2.webp", "danus-kadin": "assets/foto/danus-kadin.webp", "danus-sekdin": "assets/foto/danus-sekdin.webp", "eksternal-kadin": "assets/foto/eksternal-kadin.webp", "eksternal-sekdin": "assets/foto/eksternal-sekdin.webp", "internal-kaderisasi": "assets/foto/internal-kaderisasi.webp", "internal-kadin": "assets/foto/internal-kadin.webp", "internal-psdm": "assets/foto/internal-psdm.webp", "internal-sekdin": "assets/foto/internal-sekdin.webp", "jarohani-kadin": "assets/foto/jarohani-kadin.webp", "jarohani-kerohanian": "assets/foto/jarohani-kerohanian.webp", "jarohani-olahraga": "assets/foto/jarohani-olahraga.webp", "jarohani-sekdin": "assets/foto/jarohani-sekdin.webp", "jarohani-seni": "assets/foto/jarohani-seni.webp", "jarohani-wakil-olahraga": "assets/foto/jarohani-wakil-olahraga.webp", "kesekretariatan-kadin": "assets/foto/kesekretariatan-kadin.webp", "kesekretariatan-sekdin": "assets/foto/kesekretariatan-sekdin.webp", "ketum": "assets/foto/ketum.webp", "medinkom-desain": "assets/foto/medinkom-desain.webp", "medinkom-kadin": "assets/foto/medinkom-kadin.webp", "medinkom-sekdin": "assets/foto/medinkom-sekdin.webp", "medinkom-video": "assets/foto/medinkom-video.webp", "sekum1": "assets/foto/sekum1.webp", "sekum2": "assets/foto/sekum2.webp", "sosmasling-kadin": "assets/foto/sosmasling-kadin.webp", "sosmasling-sekdin": "assets/foto/sosmasling-sekdin.webp", "waketum": "assets/foto/waketum.webp"};
 const CONTACTS = {
@@ -59,7 +59,28 @@ function link(v){
 }
 
 /* hero */
-try{ if(HERO) $("atas").style.setProperty("--photo","url("+HERO+")"); }catch(e){}
+/* foto bersama bergantian: memudar dan saling menimpa */
+(function(){
+  const box = $("hp");
+  if(!box || !HEROES.length) return;
+  const layers = HEROES.map((u,i) => {
+    const e = document.createElement("i");
+    e.style.backgroundImage = "url(" + u + ")";
+    if(i === 0) e.className = "on";
+    box.appendChild(e);
+    return e;
+  });
+  if(layers.length < 2 || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  let cur = 0, z = 1;
+  setInterval(() => {
+    const prev = layers[cur];
+    cur = (cur + 1) % layers.length;
+    const nxt = layers[cur];
+    nxt.style.zIndex = ++z;
+    nxt.classList.add("on");
+    setTimeout(() => { if(prev !== layers[cur]) prev.classList.remove("on"); }, 2000);
+  }, 6000);
+})();
 {const LG={lgU:LOGOS.unsri,lgH:LOGOS.himaikel,lgK:LOGOS.kabinet};Object.keys(LG).forEach(k=>{const e=$(k);if(e)e.src=LG[k];});}
 
 const av = (k,c) => FOTO[k] ? '<img class="av'+(c||"")+'" src="'+FOTO[k]+'" alt="" width="64" height="64">' : '<i class="av"></i>';
@@ -99,7 +120,8 @@ $("dgrid").innerHTML = DINAS.map(d => {
     items.forEach(el => {
       const r = el.parentElement.getBoundingClientRect();
       if(r.bottom < -300 || r.top > vh + 300) return;
-      el.style.transform = "translate3d(0," + ((r.top + r.height / 2 - vh / 2) * parseFloat(el.dataset.speed)).toFixed(1) + "px,0)";
+      const k = innerWidth < 700 ? 2.2 : 1;
+      el.style.transform = "translate3d(0," + ((r.top + el.offsetTop + el.offsetHeight / 2 - vh / 2) * parseFloat(el.dataset.speed) * k).toFixed(1) + "px,0)";
     });
   };
   addEventListener("scroll", () => { if(!tick){ tick = true; requestAnimationFrame(frame); } }, {passive:true});
