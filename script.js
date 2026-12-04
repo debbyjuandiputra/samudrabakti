@@ -11,7 +11,7 @@ const CONTACTS = {
   kesekretariatan:"6281361267678",   // Aditya Putra Permadi
   internal:"6285773177483",          // Cahya Putra Mahardika
   eksternal:"6289676894685",         // Dede Sumantri
-  advo:"https://wa.me/628xxxx",      // belum ada, ganti dengan nomor asli
+  advo:"6283126083707",      // belum ada, ganti dengan nomor asli
   sosmasling:"6285840143318",        // M. Akbar Villayudha
   danus:"6282281960684",             // Olga Nabila (Sekretaris Dinas)
   jarohani:"6285766933971",          // Ahmad Marsudi
